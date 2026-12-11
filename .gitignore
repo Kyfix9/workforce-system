@@ -1,0 +1,42 @@
+# Dependencies (install with composer install / npm install)
+/vendor
+/node_modules
+
+# Built front-end assets (rebuild with npm run build)
+/public/build
+/public/hot
+/public/storage
+
+# Environment files: never commit secrets. Copy .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Laravel runtime files
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+/database/*.sqlite
+/database/*.sqlite-journal
+*.log
+
+# Testing
+/.phpunit.cache
+.phpunit.result.cache
+/coverage
+
+# Local tools and editors
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.vscode
+/.claude
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

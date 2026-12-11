@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+[x-cloak]{display:none !important;}
+
+/* Schedule board */
+.roster-leave {
+    background-image: repeating-linear-gradient(135deg, #e2e8f0 0 6px, #cbd5e1 6px 12px);
+}
+.roster-review {
+    outline: 2px solid #f59e0b;
+    outline-offset: 1px;
+}
