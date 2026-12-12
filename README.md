@@ -64,6 +64,28 @@ Open <http://workforce-system.test> (Laragon) or run `php artisan serve` and ope
 To start again with fresh demo data: `php artisan migrate:fresh --seed`.
 To make the demo data look as if "today" is another date, set `DEMO_DATE=2027-01-13` in `.env` before seeding.
 
+## Deploying to Railway
+
+The repository includes a `Dockerfile` (PHP 8.3 + Apache), so Railway builds it as is.
+
+1. On railway.com, choose **New Project → Deploy from GitHub repo** and pick this repository.
+2. In the same project, choose **+ New → Database → MySQL**.
+3. Open the app service, go to **Variables**, and add:
+
+   | Variable | Value |
+   |---|---|
+   | `APP_KEY` | output of `php artisan key:generate --show` |
+   | `APP_URL` | the public URL from step 4, e.g. `https://xxx.up.railway.app` |
+   | `DB_CONNECTION` | `mysql` |
+   | `DATABASE_URL` | `${{MySQL.MYSQL_URL}}` |
+
+4. Under **Settings → Networking**, choose **Generate Domain** and put that URL in `APP_URL`.
+
+On each start the container caches config, runs `migrate --force` and seeds the demo data
+only if the database has no users, so redeploys keep data. To reset the demo data, set
+`RESEED_ON_DEPLOY=true` for one deploy, then remove it. Demo login buttons are hidden
+because the image runs with `APP_ENV=production` and `APP_DEBUG=false`.
+
 ## Demo accounts
 
 All passwords: `password`. On a local environment (`APP_ENV=local`) the sign-in page has buttons that fill these in.
