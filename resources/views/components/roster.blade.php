@@ -72,11 +72,14 @@
 
                     {{-- Day cells: days off are grey, today is tinted --}}
                     @foreach ($board['days'] as $d)
+                        @php $sundayWork = in_array($d['index'], $row['sunday_work'], true); @endphp
                         <div @class(['border-l border-slate-100',
-                                     'bg-slate-100' => $row['off'][$d['index']] && ! $d['is_today'],
-                                     'bg-indigo-50' => $d['is_today']])
+                                     'bg-slate-100' => $row['off'][$d['index']] && ! $d['is_today'] && ! $sundayWork,
+                                     'bg-amber-100 border-t-2 border-t-amber-400' => $sundayWork,
+                                     'bg-indigo-50' => $d['is_today'] && ! $sundayWork])
                              style="grid-column: {{ $d['index'] + 2 }}; grid-row: 1 / span {{ $row['lanes'] }};"
-                             @if($row['off'][$d['index']]) data-day-off @endif></div>
+                             @if($row['off'][$d['index']]) data-day-off @endif
+                             @if($sundayWork) data-sunday-work title="Works on Sunday" @endif></div>
                     @endforeach
 
                     @if ($row['empty'])
@@ -105,6 +108,11 @@
                             @mouseenter="show($event)" @mouseleave="hide()" @focus="show($event)" @blur="hide()"
                             aria-label="{{ $seg['tip']['title'] }}, {{ $seg['tip']['dates'] }}">
                             <span class="min-w-0 flex-1 font-medium {{ $seg['compact'] ? 'truncate text-center' : 'line-clamp-2 break-words' }}">{{ $seg['compact'] ? $seg['short_label'] : $seg['label'] }}</span>
+                            @foreach ($seg['sunday_offsets'] as $o)
+                                {{-- Amber strip under the Sunday inside the box --}}
+                                <span class="pointer-events-none absolute bottom-0 h-1.5 rounded-b-sm bg-amber-400" data-sunday-mark
+                                      style="left: {{ $o / $seg['span'] * 100 }}%; width: {{ 100 / $seg['span'] }}%;"></span>
+                            @endforeach
                             @if ($seg['show_sun_thu_tag'])
                                 <span class="shrink-0 rounded bg-white/25 px-1 text-[9px] font-semibold uppercase tracking-wide" data-sun-thu>Sun–Thu</span>
                             @endif
@@ -124,6 +132,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded border border-dashed border-slate-400 bg-white"></span> Leave requested</span>
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-slate-100 ring-1 ring-slate-200"></span> Day off</span>
         <span class="inline-flex items-center gap-1.5"><span class="rounded bg-slate-500 px-1 text-[9px] font-semibold text-white">SUN–THU</span> Site works Sunday to Thursday</span>
+        <span class="inline-flex items-center gap-1.5"><span class="relative h-3 w-5 rounded bg-amber-100 ring-1 ring-amber-300"><span class="absolute inset-x-0 bottom-0 h-1 bg-amber-400"></span></span> Working on Sunday</span>
         <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded bg-indigo-600 roster-review"></span> Needs review</span>
     </div>
 

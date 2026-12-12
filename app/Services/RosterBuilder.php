@@ -223,13 +223,20 @@ class RosterBuilder
                 if ($working) {
                     $run ??= $c;
                 } elseif ($run !== null) {
-                    $boxes[] = $this->segment($item, $run, $c - $run, $count);
+                    $boxes[] = $this->segment($item, $run, $c - $run, $count, $start);
                     $run = null;
                 }
             }
             foreach ($boxes as $box) {
                 $box['day_offs'] = $dayOffs;
                 $segments[] = $box;
+            }
+        }
+
+        $sundayWork = [];
+        foreach ($segments as $seg) {
+            foreach ($seg['sunday_offsets'] as $o) {
+                $sundayWork[] = $seg['col'] + $o;
             }
         }
 
@@ -251,13 +258,22 @@ class RosterBuilder
             'chip_type' => $chipType,
             'lanes' => max(1, count($laneEnds)),
             'off' => $off,
+            'sunday_work' => $sundayWork,
             'segments' => $segments,
             'empty' => $segments === [],
         ];
     }
 
-    private function segment(array $item, int $col, int $span, int $count): array
+    private function segment(array $item, int $col, int $span, int $count, Carbon $start): array
     {
+        // Sundays inside this box (only possible for Sunday-to-Thursday sites), as offsets from the box's first column.
+        $sundays = [];
+        for ($i = 0; $i < $span; $i++) {
+            if ($start->copy()->addDays($col + $i)->isSunday()) {
+                $sundays[] = $i;
+            }
+        }
+
         // Use the full label when it fits on two lines; otherwise a short word, so text is never cut off.
         $compact = ! self::fitsTwoLines($item['label'], $span, $count);
 
@@ -276,6 +292,7 @@ class RosterBuilder
             'show_sun_thu_tag' => $item['sun_thu'] && ! $compact && self::fitsTwoLines($item['label'], $span, $count, self::TAG_PX),
             'assignment_id' => $item['assignment_id'],
             'day_offs' => [],
+            'sunday_offsets' => $sundays,
             'tip' => $item['tip'],
         ];
     }

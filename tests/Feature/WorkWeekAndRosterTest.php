@@ -215,4 +215,21 @@ class WorkWeekAndRosterTest extends TestCase
         $this->assertSame('Pejabat FELCRA Terengganu', $narrow['label']);
         $this->assertFalse($narrow['show_sun_thu_tag']);
     }
+
+    public function test_working_sundays_are_marked(): void
+    {
+        $tech = $this->makeTechnician('Sunday Worker');
+        $other = $this->makeTechnician('Weekday Worker');
+        $this->makeAssignment($tech, $this->makeSite('MADA Kedah', 'sun_thu'), '2027-03-07', '2027-03-11'); // Sun..Thu
+        $this->makeAssignment($other, $this->makeSite('Mon-Fri Site'), '2027-03-08', '2027-03-12');
+
+        $rows = $this->board([$tech, $other])['rows'];
+        $this->assertSame([0], $rows[0]['segments'][0]['sunday_offsets']);
+        $this->assertSame([6], $rows[0]['sunday_work']);       // Sunday 7 March is column 6
+        $this->assertSame([], $rows[1]['sunday_work']);
+
+        $manager = $this->makeManager();
+        $this->actingAs($manager)->get('/dashboard?start=2027-03-01&weeks=2')
+            ->assertSee('data-sunday-work', false)->assertSee('data-sunday-mark', false)->assertSee('Working on Sunday');
+    }
 }
