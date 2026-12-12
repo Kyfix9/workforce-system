@@ -126,4 +126,18 @@ class AssignmentTest extends TestCase
         $this->assertSame('assigned', $n->data['kind']);
         $this->assertStringContainsString('Pusat Sains Negara', $n->data['message']);
     }
+
+    public function test_my_schedule_lists_scroll_inside_fixed_boxes(): void
+    {
+        $tech = $this->makeTechnician();
+        $site = $this->makeSite();
+        for ($i = 1; $i <= 12; $i++) {
+            $day = now()->addWeeks($i)->startOfWeek()->toDateString();
+            $this->makeAssignment($tech, $site, $day, $day);
+        }
+
+        $html = $this->actingAs($tech->user)->get('/my/schedule')->assertOk()->assertSee('12 assignment(s)')->getContent();
+        $this->assertSame(2, substr_count($html, 'data-scroll-box'));
+        $this->assertStringContainsString('max-h-80 overflow-auto', $html);
+    }
 }
