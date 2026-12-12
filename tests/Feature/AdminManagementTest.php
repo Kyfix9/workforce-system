@@ -80,7 +80,27 @@ class AdminManagementTest extends TestCase
         $this->makeOfficeEmployee('Xavier Office');
 
         $this->actingAs($admin)->get('/admin/employees?q=Wan')->assertSee('Wan Technician')->assertDontSee('Xavier Office');
-        $this->actingAs($admin)->get('/admin/employees?technician=0&role=employee')->assertSee('Xavier Office')->assertDontSee('Wan Technician');
+        $this->actingAs($admin)->get('/admin/employees?type=office')->assertSee('Xavier Office')->assertDontSee('Wan Technician');
+        $this->actingAs($admin)->get('/admin/employees?type=technicians')->assertSee('Wan Technician')->assertDontSee('Xavier Office');
+    }
+
+    public function test_type_filter_for_managers_and_administrators(): void
+    {
+        $admin = $this->makeAdmin();
+        $this->makeManager('Yusof Manager');
+        $this->makeTechnician('Zul Technician');
+
+        $this->actingAs($admin)->get('/admin/employees?type=managers')->assertSee('Yusof Manager')->assertDontSee('Zul Technician')->assertDontSee('admin@');
+        $this->actingAs($admin)->get('/admin/employees?type=administrators')->assertSee('Test Admin')->assertDontSee('Yusof Manager');
+        $this->actingAs($admin)->get('/admin/employees?type=nonsense')->assertOk()->assertSee('Zul Technician');
+    }
+
+    public function test_employee_list_has_one_type_filter(): void
+    {
+        $this->actingAs($this->makeAdmin())->get('/admin/employees')
+            ->assertSee('Office staff (not technicians)')
+            ->assertDontSee('name="role"', false)
+            ->assertDontSee('name="technician"', false);
     }
 
     public function test_admin_creates_site_with_work_week(): void

@@ -15,6 +15,14 @@ use Illuminate\Validation\Rules\Password;
  */
 class EmployeeController extends Controller
 {
+    /** One "Type" filter instead of separate Role and Technician filters. */
+    public const TYPES = [
+        'technicians' => 'Technicians',
+        'office' => 'Office staff (not technicians)',
+        'managers' => 'Operations Managers',
+        'administrators' => 'Administrators',
+    ];
+
     public function index(Request $request)
     {
         $search = trim((string) $request->query('q'));
@@ -30,14 +38,19 @@ class EmployeeController extends Controller
                         ->orWhere('employees.department', 'like', "%{$search}%");
                 });
             })
-            ->when(array_key_exists($request->query('role'), User::ROLES), fn ($q) => $q->where('users.role', $request->query('role')))
             ->when(in_array($request->query('status'), ['active', 'inactive'], true), fn ($q) => $q->where('employees.employment_status', $request->query('status')))
-            ->when($request->query('technician') === '1', fn ($q) => $q->where('employees.is_technician', true))
-            ->when($request->query('technician') === '0', fn ($q) => $q->where('employees.is_technician', false))
+            ->when($request->query('type'), fn ($q, $type) => match ($type) {
+                // Technicians and office staff both have the Employee role; the technician flag tells them apart.
+                'technicians' => $q->where('users.role', User::ROLE_EMPLOYEE)->where('employees.is_technician', true),
+                'office' => $q->where('users.role', User::ROLE_EMPLOYEE)->where('employees.is_technician', false),
+                'managers' => $q->where('users.role', User::ROLE_MANAGER),
+                'administrators' => $q->where('users.role', User::ROLE_ADMINISTRATOR),
+                default => $q,
+            })
             ->orderBy('employees.employee_code')
             ->paginate(20)->withQueryString();
 
-        return view('admin.employees.index', ['employees' => $employees, 'roles' => User::ROLES]);
+        return view('admin.employees.index', ['employees' => $employees, 'types' => self::TYPES]);
     }
 
     public function create()

@@ -13,7 +13,7 @@ Built with Laravel 10, Laravel Breeze (Blade), Tailwind CSS, Alpine.js, Vite and
 
 | Role | Can do |
 |---|---|
-| Employee / Technician (`employee`) | Request leave, see own leave, own schedule and own notifications |
+| Employee (`employee`); technicians are employees with the technician flag | Request leave, see own leave, own schedule and own notifications |
 | Operations Manager (`manager`) | Approve or reject leave, create and reschedule assignments, handle "Needs review", view reports |
 | System Administrator (`administrator`) | Manage employees, accounts, roles and sites (working locations); view reports |
 

@@ -16,7 +16,7 @@ class User extends Authenticatable
     public const ROLE_ADMINISTRATOR = 'administrator';
 
     public const ROLES = [
-        self::ROLE_EMPLOYEE => 'Employee / Technician',
+        self::ROLE_EMPLOYEE => 'Employee',
         self::ROLE_MANAGER => 'Operations Manager',
         self::ROLE_ADMINISTRATOR => 'System Administrator',
     ];

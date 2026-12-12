@@ -7,17 +7,11 @@
                 <x-input-label for="q" value="Search" />
                 <x-text-input id="q" name="q" :value="request('q')" placeholder="Name, e-mail, code, department" class="mt-1 block w-full text-sm" />
             </div>
-            <div>
-                <x-input-label for="role" value="Role" />
-                <select id="role" name="role" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
+            <div class="lg:col-span-2">
+                <x-input-label for="type" value="Type" />
+                <select id="type" name="type" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
                     <option value="">All</option>
-                    @foreach ($roles as $k => $label)<option value="{{ $k }}" @selected(request('role') === $k)>{{ $label }}</option>@endforeach
-                </select>
-            </div>
-            <div>
-                <x-input-label for="technician" value="Technician" />
-                <select id="technician" name="technician" class="mt-1 block w-full rounded-md border-slate-300 text-sm">
-                    <option value="">All</option><option value="1" @selected(request('technician') === '1')>Technicians</option><option value="0" @selected(request('technician') === '0')>Not technicians</option>
+                    @foreach ($types as $k => $label)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $label }}</option>@endforeach
                 </select>
             </div>
             <div>
