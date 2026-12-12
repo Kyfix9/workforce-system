@@ -138,4 +138,4 @@ neutralised. `.env`, `vendor/` and `public/build/` are not committed.
 - Single-level approval (one manager decides).
 - Leave in reports is counted on a Monday to Friday week.
 - Only annual and emergency leave; no leave balances or public holidays.
-- Prototype tested with synthetic data on a local server.
+- Prototype tested with synthetic data (local server and a Railway trial deployment).
