@@ -198,4 +198,21 @@ class WorkWeekAndRosterTest extends TestCase
         $this->assertTrue($seg['compact']);
         $this->assertSame('JPNKL', $seg['short_label']);
     }
+
+    public function test_sun_thu_tag_never_squeezes_the_label(): void
+    {
+        $tech = $this->makeTechnician();
+        $this->makeAssignment($tech, $this->makeSite('Pejabat FELCRA Terengganu', 'sun_thu'), '2027-03-08', '2027-03-11'); // Mon..Thu
+
+        $wide = $this->board([$tech], 2)['rows'][0]['segments'][0];
+        $this->assertSame(4, $wide['span']);
+        $this->assertTrue($wide['show_sun_thu_tag']);
+        $this->assertFalse($wide['compact']);
+
+        // On the 4-week view the full name plus the tag does not fit: keep the full name, drop the tag.
+        $narrow = $this->board([$tech], 4)['rows'][0]['segments'][0];
+        $this->assertFalse($narrow['compact']);
+        $this->assertSame('Pejabat FELCRA Terengganu', $narrow['label']);
+        $this->assertFalse($narrow['show_sun_thu_tag']);
+    }
 }

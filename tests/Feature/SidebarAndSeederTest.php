@@ -94,4 +94,21 @@ class SidebarAndSeederTest extends TestCase
             ->groupBy('technician_employee_id')->filter(fn ($rows) => $rows->pluck('site_id')->unique()->count() >= 2)->count();
         $this->assertGreaterThanOrEqual(3, $multi);
     }
+
+    public function test_kelantan_terengganu_kedah_sites_work_sunday_to_thursday(): void
+    {
+        config(['app.demo_date' => '2027-01-13']);
+        $this->seed();
+
+        $sunThu = Site::where('work_week', 'sun_thu')->pluck('site_name')->sort()->values()->all();
+        $this->assertSame(['Jabatan Imigresen Kelantan', 'MADA Kedah', 'Pejabat FELCRA Terengganu'], $sunThu);
+
+        $rows = ScheduleAssignment::active()->whereHas('site', fn ($q) => $q->where('work_week', 'sun_thu'))->with('site')->get();
+        $this->assertGreaterThan(5, $rows->count());
+        foreach ($rows as $a) {
+            $this->assertTrue($a->site->isWorkingDay($a->start_date), "starts on a day off: {$a->start_date}");
+            $this->assertTrue($a->site->isWorkingDay($a->end_date), "ends on a day off: {$a->end_date}");
+        }
+        $this->assertTrue($rows->contains(fn ($a) => $a->start_date->isSunday()), 'some jobs start on Sunday');
+    }
 }

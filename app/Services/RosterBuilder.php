@@ -22,6 +22,9 @@ class RosterBuilder
 {
     public const WEEK_OPTIONS = [1, 2, 4];
 
+    /** Width the small "Sun–Thu" tag takes inside a box. */
+    public const TAG_PX = 52;
+
     /**
      * Read ?start=YYYY-MM-DD&weeks=N from the request. The window starts on a Monday.
      *
@@ -269,7 +272,8 @@ class RosterBuilder
             'colour' => $item['colour'],
             'review' => $item['review'],
             'sun_thu' => $item['sun_thu'],
-            'show_sun_thu_tag' => $item['sun_thu'] && $span >= ($count > 14 ? 4 : 2),
+            // The tag is shown only when the full label still fits beside it: the label always wins.
+            'show_sun_thu_tag' => $item['sun_thu'] && ! $compact && self::fitsTwoLines($item['label'], $span, $count, self::TAG_PX),
             'assignment_id' => $item['assignment_id'],
             'day_offs' => [],
             'tip' => $item['tip'],
@@ -280,14 +284,14 @@ class RosterBuilder
      * Rough check whether a label fits in two lines of a box `span` columns wide.
      * Column widths follow the board's minimum widths (96 / 54 / 34 px) on a typical laptop screen.
      */
-    public static function fitsTwoLines(string $label, int $span, int $count): bool
+    public static function fitsTwoLines(string $label, int $span, int $count, int $reservePx = 0): bool
     {
         $columnPx = match (true) {
             $count <= 7 => 130,
             $count <= 14 => 66,
             default => 38,
         };
-        $charsPerLine = max(1, (int) floor(($span * $columnPx - 20) / 6.4));
+        $charsPerLine = max(1, (int) floor(($span * $columnPx - 20 - $reservePx) / 6.4));
 
         // Greedy word wrap, the same way the browser breaks lines.
         $lines = 1;

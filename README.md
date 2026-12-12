@@ -74,7 +74,8 @@ All passwords: `password`. On a local environment (`APP_ENV=local`) the sign-in 
 | Operations Manager (Mahmud Manager) | `manager@example.com` |
 | Technicians (Ahmad Faiz … Tan Kok Wai) | `tech1@example.com` … `tech20@example.com` |
 
-The seeder creates 22 sites (16 government agencies and public bodies, one per state or federal territory, plus 6 more),
+The seeder creates 22 sites (16 government agencies and public bodies, one per state or federal territory, plus 6 more;
+the Kelantan, Terengganu and Kedah sites work Sunday to Thursday and their jobs run Sunday to Thursday),
 hand-written demo scenarios (see `docs/DEMO.md`) and random filler assignments (fixed seed) until 5 February 2027.
 No technician is ever at two sites on the same day in the seeded data.
 

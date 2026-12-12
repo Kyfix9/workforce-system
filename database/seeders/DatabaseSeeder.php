@@ -9,6 +9,7 @@ use App\Models\Site;
 use App\Models\User;
 use App\Notifications\WorkflowNotification;
 use App\Support\DateRange;
+use App\Support\WorkWeek;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -116,7 +117,8 @@ class DatabaseSeeder extends Seeder
                 'address' => $address,
                 'contact_name' => self::CONTACTS[$i % count(self::CONTACTS)],
                 'contact_phone' => sprintf('0%d-%03d %04d', 3 + $i % 6, 200 + $i * 11, 4000 + $i * 13),
-                'work_week' => 'mon_fri', // all Monday to Friday for the demo; admin can switch a site to Sunday to Thursday
+                // Kelantan, Terengganu and Kedah work Sunday to Thursday; every other site Monday to Friday.
+                'work_week' => WorkWeek::suggestFromAddress($address),
             ]);
         }
     }
@@ -149,9 +151,10 @@ class DatabaseSeeder extends Seeder
         $this->leave(7, 'annual', $d(-10), $d(-8), 'approved', 'Hari Raya visit.', null);
 
         // 5. Technicians working at 2–3 sites in a month.
-        $this->assign(8, 5, $d(0), $d(4), 'CCTV installation.');
-        $this->assign(8, 6, $d(7), $d(11), 'Access-card readers.');
-        $this->assign(8, 7, $d(14), $d(18), 'Field sensors check.');
+        //    Hafiz (tech8) works at three Sunday-to-Thursday sites: Kelantan, Terengganu, Kedah.
+        $this->assign(8, 5, $d(-1), $d(3), 'CCTV installation.');
+        $this->assign(8, 6, $d(6), $d(10), 'Access-card readers.');
+        $this->assign(8, 7, $d(13), $d(17), 'Field sensors check.');
         $this->assign(9, 8, $d(0), $d(2), 'Counter PCs replacement.');
         $this->assign(9, 9, $d(3), $d(4), 'Follow-up visit.');
         $this->assign(9, 22, $d(7), $d(11), 'Airport kiosk support.');
@@ -186,7 +189,8 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Random assignments (fixed seed) from about 10 weeks back until FILLER_UNTIL, Monday to Friday.
+     * Random assignments (fixed seed) from about 10 weeks back until FILLER_UNTIL, following each site's
+     * working week (Monday to Friday, or Sunday to Thursday).
      * Some weeks free, some split between two sites. A technician is never at two sites on the
      * same day: days with a scheduled job or approved leave are skipped.
      */
@@ -213,20 +217,23 @@ class DatabaseSeeder extends Seeder
 
                 $lastSite = null;
                 foreach ($blocks as [$from, $to]) {
-                    $start = $week->copy()->addDays($from);
-                    $end = $week->copy()->addDays($to);
+                    do {
+                        $site = $siteIds[mt_rand(0, count($siteIds) - 1)];
+                    } while ($site === $lastSite);
+                    $lastSite = $site;
+
+                    // A Sunday-to-Thursday site starts its week one day earlier (Mon–Fri becomes Sun–Thu).
+                    $shift = $this->sites[$site]->isSunToThu() ? -1 : 0;
+                    $start = $week->copy()->addDays($from + $shift);
+                    $end = $week->copy()->addDays($to + $shift);
                     if ($start->gt($until)) {
                         break;
                     }
                     if ($end->gt($until)) {
                         $end = $until->copy();
                     }
-                    do {
-                        $site = $siteIds[mt_rand(0, count($siteIds) - 1)];
-                    } while ($site === $lastSite);
-                    $lastSite = $site;
 
-                    foreach ($this->freeRuns($tech, $start, $end) as [$s, $e]) {
+                    foreach ($this->freeRuns($tech, $this->sites[$site], $start, $end) as [$s, $e]) {
                         $this->assign($n, $site, $s, $e, null);
                     }
                 }
@@ -235,11 +242,11 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Parts of [start, end] where the technician has no scheduled job and no approved leave (working days only).
+     * Parts of [start, end] where the technician has no scheduled job and no approved leave (the site's working days only).
      *
      * @return array<int, array{0: Carbon, 1: Carbon}>
      */
-    private function freeRuns(Employee $tech, Carbon $start, Carbon $end): array
+    private function freeRuns(Employee $tech, Site $site, Carbon $start, Carbon $end): array
     {
         $busy = ScheduleAssignment::where('technician_employee_id', $tech->id)->active()->overlapping($start, $end)->get(['start_date', 'end_date'])
             ->concat(LeaveRequest::where('employee_id', $tech->id)->where('status', 'approved')->overlapping($start, $end)->get(['start_date', 'end_date']));
@@ -248,7 +255,7 @@ class DatabaseSeeder extends Seeder
         $runStart = null;
         $prev = null;
         foreach (DateRange::days($start, $end) as $day) {
-            $free = ! $day->isWeekend() && ! $busy->contains(fn ($b) => DateRange::overlaps($day, $day, $b->start_date, $b->end_date));
+            $free = $site->isWorkingDay($day) && ! $busy->contains(fn ($b) => DateRange::overlaps($day, $day, $b->start_date, $b->end_date));
             if ($free) {
                 $runStart ??= $day;
                 $prev = $day;

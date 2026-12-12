@@ -50,6 +50,8 @@ Log masuk dengan **Operations Manager**.
    - Baris "On leave today".
    - Warna berbeza bagi setiap tapak, cuti diluluskan (berjalur kelabu), cuti dimohon (garis putus-putus).
    - Beberapa technician bekerja di 2–3 tapak dalam sebulan (contoh **Chong Wei Liang**, **Hafiz Zulkifli**, **Imran Shah**).
+   - Tapak **Ahad–Khamis** (Jabatan Imigresen Kelantan, Pejabat FELCRA Terengganu, MADA Kedah): kotak bermula hari Ahad
+     dan Jumaat–Sabtu ialah hari cuti untuk tapak itu. **Hafiz Zulkifli** bekerja di ketiga-tiga tapak ini berturut-turut.
    - **Balakrishnan**: kotak bergaris **oren** = *Needs review* (cuti kecemasan diluluskan bertindih dengan tugasan).
    - Kaunter di sidebar: **Leave Requests** (biru) dan **Needs Review** (merah).
 2. **Leave Requests**: permohonan Ahmad Faiz memaparkan amaran kuning:
@@ -84,8 +86,8 @@ Log masuk dengan **Administrator**.
 3. **Working Locations**: senarai tapak dengan minggu kerja dan bilangan tugasan aktif.
    - **New site**: taip alamat yang menyebut *Kelantan*, *Terengganu* atau *Kedah* → *Working week* automatik
      menjadi **Sunday to Thursday** (admin masih boleh ubah).
-   - Edit satu tapak sedia ada kepada Sunday to Thursday, kemudian kembali ke Dashboard: kotak tapak itu
-     mempunyai tag **Sun–Thu**, dan Jumaat–Sabtu menjadi hari cuti untuk tapak itu.
+   - Tunjuk tiga tapak yang sudah ditetapkan **Sunday to Thursday** (Kelantan, Terengganu, Kedah). Pada papan jadual,
+     kotak tapak ini bermula hari Ahad dan memaparkan tag **Sun–Thu** jika ruang cukup.
 4. Cuba buka `/manager/leave` → 403: pentadbir tidak boleh membuat keputusan cuti.
 
 ## Bahagian 5: Penutup (1 minit)
