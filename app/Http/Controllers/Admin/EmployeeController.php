@@ -15,10 +15,9 @@ use Illuminate\Validation\Rules\Password;
  */
 class EmployeeController extends Controller
 {
-    /** One "Type" filter instead of separate Role and Technician filters. */
+    /** The three user groups of the system. */
     public const TYPES = [
         'technicians' => 'Technicians',
-        'office' => 'Office staff (not technicians)',
         'managers' => 'Operations Managers',
         'administrators' => 'Administrators',
     ];
@@ -40,9 +39,7 @@ class EmployeeController extends Controller
             })
             ->when(in_array($request->query('status'), ['active', 'inactive'], true), fn ($q) => $q->where('employees.employment_status', $request->query('status')))
             ->when($request->query('type'), fn ($q, $type) => match ($type) {
-                // Technicians and office staff both have the Employee role; the technician flag tells them apart.
-                'technicians' => $q->where('users.role', User::ROLE_EMPLOYEE)->where('employees.is_technician', true),
-                'office' => $q->where('users.role', User::ROLE_EMPLOYEE)->where('employees.is_technician', false),
+                'technicians' => $q->where('users.role', User::ROLE_EMPLOYEE),
                 'managers' => $q->where('users.role', User::ROLE_MANAGER),
                 'administrators' => $q->where('users.role', User::ROLE_ADMINISTRATOR),
                 default => $q,

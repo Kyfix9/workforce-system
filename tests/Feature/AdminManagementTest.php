@@ -77,11 +77,12 @@ class AdminManagementTest extends TestCase
     {
         $admin = $this->makeAdmin();
         $this->makeTechnician('Wan Technician');
-        $this->makeOfficeEmployee('Xavier Office');
+        $this->makeTechnician('Xavier Retired', ['employment_status' => 'inactive']);
+        $this->makeManager('Yasmin Manager');
 
-        $this->actingAs($admin)->get('/admin/employees?q=Wan')->assertSee('Wan Technician')->assertDontSee('Xavier Office');
-        $this->actingAs($admin)->get('/admin/employees?type=office')->assertSee('Xavier Office')->assertDontSee('Wan Technician');
-        $this->actingAs($admin)->get('/admin/employees?type=technicians')->assertSee('Wan Technician')->assertDontSee('Xavier Office');
+        $this->actingAs($admin)->get('/admin/employees?q=Wan')->assertSee('Wan Technician')->assertDontSee('Xavier Retired');
+        $this->actingAs($admin)->get('/admin/employees?type=technicians')->assertSee('Wan Technician')->assertSee('Xavier Retired')->assertDontSee('Yasmin Manager');
+        $this->actingAs($admin)->get('/admin/employees?status=inactive')->assertSee('Xavier Retired')->assertDontSee('Wan Technician');
     }
 
     public function test_type_filter_for_managers_and_administrators(): void
@@ -98,7 +99,8 @@ class AdminManagementTest extends TestCase
     public function test_employee_list_has_one_type_filter(): void
     {
         $this->actingAs($this->makeAdmin())->get('/admin/employees')
-            ->assertSee('Office staff (not technicians)')
+            ->assertSee('Technicians')->assertSee('Operations Managers')->assertSee('Administrators')
+            ->assertDontSee('Office staff')
             ->assertDontSee('name="role"', false)
             ->assertDontSee('name="technician"', false);
     }
