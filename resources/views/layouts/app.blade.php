@@ -13,8 +13,8 @@
     {{-- Sidebar --}}
     <div x-show="sidebar" x-transition.opacity class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" @click="sidebar = false" x-cloak></div>
     <aside :class="sidebar ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-900 text-slate-300 transition-transform lg:static lg:translate-x-0 flex flex-col">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 h-16 border-b border-slate-800">
+           class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 transform bg-slate-900 text-slate-300 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 flex flex-col">
+        <a href="{{ route('dashboard') }}" class="flex shrink-0 items-center gap-3 px-5 h-16 border-b border-slate-800">
             <span class="grid place-items-center h-9 w-9 rounded-lg bg-indigo-500 text-white font-bold">WS</span>
             <span class="leading-tight">
                 <span class="block text-sm font-semibold text-white">Workforce Scheduler</span>
@@ -40,7 +40,7 @@
                 </a>
             @endforeach
         </nav>
-        <div class="border-t border-slate-800 p-3 space-y-1">
+        <div class="shrink-0 border-t border-slate-800 p-3 space-y-1">
             <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-slate-800/60 hover:text-white">
                 <x-icon name="user" /> My Profile
             </a>
